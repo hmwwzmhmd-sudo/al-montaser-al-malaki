@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المنتصر الملكي</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma}
+body{background:#0b0b0b;color:#fff;max-width:480px;margin:auto;min-height:100vh}
+.screen{display:none;min-height:100vh;padding:20px}
+.screen.active{display:block}
+.center{text-align:center;padding-top:60px}
+.logo{width:130px;height:130px;border-radius:50%;border:4px solid #FFD700;object-fit:cover}
+h1{color:#FFD700;margin:15px 0 5px;font-size:28px}
+p{color:#aaa;line-height:1.7}
+.btn{background:#FFD700;color:#000;border:none;padding:15px;width:100%;border-radius:30px;font-weight:bold;font-size:17px;margin-top:15px;cursor:pointer}
+.btn2{background:#1c1c1c;color:#FFD700;border:1px solid #FFD700;padding:13px;width:100%;border-radius:30px;font-weight:bold;margin-top:10px;cursor:pointer}
+input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#1c1c1c;color:#fff;margin-top:12px;outline:none;font-size:16px;text-align:center}
+header{background:#000;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #FFD700;position:sticky;top:0}
+.tabs{display:flex;background:#111}
+.tabs div{flex:1;padding:13px 0;text-align:center;cursor:pointer;color:#aaa;font-weight:bold}
+.tabs div.active{color:#FFD700;border-bottom:3px solid #FFD700}
+.chat{display:flex;gap:12px;padding:13px;border-bottom:1px solid #1a1a1a;align-items:center;cursor:pointer}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#FFD700,#FF8C00);display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid #FFD700;flex-shrink:0}
+.card{background:#1c1c1c;border-radius:15px;padding:15px;margin:12px 0;border:1px solid #333}
+.gameBtn{background:#222;border:1px solid #FFD700;color:#fff;padding:12px;border-radius:12px;width:48%;margin:1%;cursor:pointer;font-size:15px}
+#chatView{position:fixed;inset:0;background:#0b0b0b;z-index:99;display:none;flex-direction:column;max-width:480px;margin:auto}
+#chatView.open{display:flex}
+#msgs{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:9px 12px;border-radius:12px}
+.me{background:#FFD700;color:#000;align-self:flex-start}
+.other{background:#222;align-self:flex-end}
+.sendRow{display:flex;gap:8px;padding:10px;background:#000}
+.sendRow input{margin:0}
+.sendRow button{background:#FFD700;border:none;padding:0 18px;border-radius:50%;font-size:20px}
+</style>
+</head>
+<body>
+<div id="s1" class="screen active center">
+<img src="icon.png" class="logo" onerror="this.src='https://via.placeholder.com/130'">
+<h1>👑 المنتصر الملكي</h1>
+<p>مرحباً بك في تطبيقك الملكي<br>دردشة • حالات • مكالمات • ألعاب • ذكاء اصطناعي</p>
+<button class="btn" onclick="go('s2')">البدء ←</button>
+</div>
+<div id="s2" class="screen center">
+<h1>اختر لغتك</h1><select id="lang"><option>العربية 🇾🇪</option><option>English 🇺🇸</option></select>
+<button class="btn" onclick="go('s3')">التالي</button>
+</div>
+<div id="s3" class="screen center">
+<h1>تسجيل الرقم</h1><input id="phone" placeholder="777123456" type="tel">
+<button class="btn" onclick="sendCode()">إرسال الكود</button>
+</div>
+<div id="s4" class="screen center">
+<h1>كود التأكيد</h1><p id="codeShow" style="color:#FFD700;font-size:20px"></p>
+<input id="otp" placeholder="اكتب 1234" maxlength="4">
+<button class="btn" onclick="checkCode()">تأكيد</button>
+</div>
+<div id="s5" class="screen center">
+<h1>ملفك الملكي</h1>
+<div class="avatar" style="width:90px;height:90px;font-size:40px;margin:auto">👑</div>
+<input id="myName" placeholder="اكتب اسمك">
+<input id="myBio" placeholder="نبذة: ملك 👑">
+<button class="btn" onclick="finishSetup()">دخول المنتصر الملكي 👑</button>
+</div>
+<div id="s6" class="screen" style="padding:0">
+<header><div><h1 style="font-size:20px;margin:0">👑 المنتصر الملكي</h1><span style="font-size:12px;color:#FFD700" id="userLabel">ملكي</span></div><div style="font-size:20px">🔍 ⋮</div></header>
+<div class="tabs">
+<div onclick="tab('chats',this)" class="active">الدردشات</div>
+<div onclick="tab('status',this)">الحالة</div>
+<div onclick="tab('calls',this)">المكالمات</div>
+<div onclick="tab('games',this)">🎮 ألعاب</div>
+<div onclick="tab('ai',this)">🤖 ذكاء</div>
+</div>
+<div id="p-chats"><div id="chatList"></div><button class="btn" style="margin:10px" onclick="addChat()">+ دردشة جديدة</button></div>
+<div id="p-status" style="display:none;padding:10px">
+<div class="card"><b>👑 حالتي</b><p>شارك حالتك الملكية</p><button class="btn" onclick="addStatus()">+ أضف حالة</button></div><div id="statusList"></div>
+</div>
+<div id="p-calls" style="display:none">
+<div class="chat"><div class="avatar">👑</div><div><b>يوسف محمد</b><p>↙ اليوم 10:30 م</p></div><span style="margin-right:auto">📞</span></div>
+</div>
+<div id="p-games" style="display:none;padding:10px">
+<h3 style="color:#FFD700">🎮 ألعاب المنتصر الملكي</h3>
+<button class="gameBtn" onclick="playGame('num')">🔢 خمن الرقم</button>
+<button class="gameBtn" onclick="playGame('dice')">🎲 حظ الملك</button>
+<button class="gameBtn" onclick="playGame('quiz')">🧠 سؤال ملكي</button>
+<div class="card" id="gameBox">اختر لعبة فوق لتبدأ!</div>
+</div>
+<div id="p-ai" style="display:none;padding:10px">
+<h3 style="color:#FFD700">🤖 مساعد المنتصر الذكي</h3>
+<div class="card" id="aiBox">أهلا بك يا ملك 👑 اسألني أي شي!</div>
+<input id="aiInput" placeholder="اسأل الذكاء الاصطناعي...">
+<button class="btn" onclick="askAI()">اسأل 🤖</button>
+</div>
+</div>
+<div id="chatView">
+<div style="background:#000;padding:12px;display:flex;gap:10px;align-items:center;border-bottom:2px solid #FFD700"><span onclick="closeChat()" style="font-size:24px;cursor:pointer">←</span><div class="avatar" id="chatAvatar">👑</div><b id="chatName">الاسم</b></div>
+<div id="msgs"></div>
+<div class="sendRow"><input id="msgInput" placeholder="اكتب رسالة ملكية..."><button onclick="sendMsg()">➤</button></div>
+</div>
+<script>
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function sendCode(){let p=document.getElementById('phone').value; if(!p){alert('اكتب رقمك');return;} document.getElementById('codeShow').innerText='كودك: 1234 - لرقم '+p; go('s4');}
+function checkCode(){let c=document.getElementById('otp').value; if(c=='1234'){go('s5')}else{alert('الكود غلط! جرب 1234');}}
+function finishSetup(){let n=document.getElementById('myName').value||'المنتصر'; document.getElementById('userLabel').innerText='مرحبا يا '+n+' 👑'; go('s6'); renderChats();}
+let chats=[{"name":"يوسف محمد","last":"أهلا بك في المنتصر الملكي 👑","emoji":"👑"},{"name":"عبود","last":"التطبيق فخم مره!","emoji":"⭐"}];
+let cur=0;
+function renderChats(){document.getElementById('chatList').innerHTML=chats.map((c,i)=>`<div class="chat" onclick="openChat(${i})"><div class="avatar">${c.emoji}</div><div><b>${c.name}</b><p>${c.last}</p></div></div>`).join('');}
+function tab(id,el){['chats','status','calls','games','ai'].forEach(t=>document.getElementById('p-'+t).style.display=t==id?'block':'none'); document.querySelectorAll('.tabs div').forEach(d=>d.classList.remove('active')); el.classList.add('active');}
+function openChat(i){cur=i; document.getElementById('chatName').innerText=chats[i].name; document.getElementById('chatAvatar').innerText=chats[i].emoji; document.getElementById('chatView').classList.add('open'); document.getElementById('msgs').innerHTML=`<div class="msg other">أهلا بك في المنتصر الملكي 👑</div><div class="msg me">هذا تطبيقي الملكي!</div>`;}
+function closeChat(){document.getElementById('chatView').classList.remove('open');}
+function sendMsg(){let v=document.getElementById('msgInput').value; if(!v) return; document.getElementById('msgs').innerHTML+=`<div class="msg me">${v}</div>`; document.getElementById('msgInput').value=''; setTimeout(()=>{document.getElementById('msgs').innerHTML+=`<div class="msg other">وصلت رسالتك الملكية 👑</div>`},700);}
+function addChat(){let n=prompt('اسم الشخص:'); if(!n) return; chats.unshift({name:n,last:'دردشة جديدة',emoji:'👑'}); renderChats();}
+function addStatus(){let s=prompt('اكتب حالتك:'); if(!s) return; document.getElementById('statusList').innerHTML+=`<div class="card"><b>👑 أنت</b><p>${s}</p></div>`;}
+function askAI(){let q=document.getElementById('aiInput').value; if(!q) return; document.getElementById('aiBox').innerHTML+=`<p style="margin-top:10px"><b>أنت:</b> ${q}<br><b>🤖:</b> يا ملك 👑 سؤالك جميل! استمر، انت الأقوى! 💪</p>`; document.getElementById('aiInput').value='';}
+function playGame(t){let box=document.getElementById('gameBox'); if(t=='num'){let n=Math.floor(Math.random()*10)+1; let g=prompt('خمن رقم من 1 إلى 10:'); box.innerHTML=g==n?'صح! انت ملك 👑 الرقم كان '+n:'غلط! الرقم كان '+n;} if(t=='dice'){let d=Math.floor(Math.random()*6)+1; box.innerHTML='🎲 طلع لك: '+d+' '+(d>=5?'انت محظوظ يا ملك! 👑':'حاول مرة ثانية!');} if(t=='quiz'){box.innerHTML='🧠 ما هي عاصمة اليمن؟<br><button class="btn" onclick="alert(\'صح! صنعاء 👑\')">صنعاء</button>';}}
+renderChats();
+</script>
+</body>
+</html>
